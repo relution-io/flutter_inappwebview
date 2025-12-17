@@ -2343,42 +2343,6 @@ public class InAppWebView: WKWebView, UIScrollViewDelegate, WKUIDelegate,
         return windowWebView
     }
     
-    public func webView(_ webView: WKWebView,
-                        authenticationChallenge challenge: URLAuthenticationChallenge,
-                        shouldAllowDeprecatedTLS decisionHandler: @escaping (Bool) -> Void) {
-        var decisionHandlerCalled = false
-        let callback = WebViewChannelDelegate.ShouldAllowDeprecatedTLSCallback()
-        callback.nonNullSuccess = { (action: Bool) in
-            decisionHandlerCalled = true
-            decisionHandler(action)
-            return false
-        }
-        callback.defaultBehaviour = { (action: Bool?) in
-            if !decisionHandlerCalled {
-                decisionHandlerCalled = true
-                decisionHandler(false)
-            }
-        }
-        callback.error = { [weak callback] (code: String, message: String?, details: Any?) in
-            print(code + ", " + (message ?? ""))
-            callback?.defaultBehaviour(nil)
-        }
-        
-        let runCallback = {
-            if let channelDelegate = self.channelDelegate {
-                channelDelegate.shouldAllowDeprecatedTLS(challenge: challenge, callback: callback)
-            } else {
-                callback.defaultBehaviour(nil)
-            }
-        }
-        
-        if windowId != nil, !windowCreated {
-            windowBeforeCreatedCallbacks.append(runCallback)
-        } else {
-            runCallback()
-        }
-    }
-    
     public func webViewDidClose(_ webView: WKWebView) {
         channelDelegate?.onCloseWindow()
     }
